@@ -35,3 +35,9 @@ build/*
 *.DS_Store
 file_watcher
 solution/*
+
+build*/
+*.before_*
+*.backup
+*.zip
+.DS_Store

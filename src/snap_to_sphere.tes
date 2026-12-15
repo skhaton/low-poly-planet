@@ -1,35 +1,83 @@
-// Hint: Crib from your model_view_projection.vs
-// Layout:
-//                                         Indicate that we're dealing with
-//                                         triangles in CCW order and using a
-//                                         sane spacing.
+
+// Final Project: Low-Poly Miniature Earth
+// Elevated continents and geometric terrain
+
 layout(triangles, equal_spacing, ccw) in;
+
 // Uniforms
 uniform mat4 view;
 uniform mat4 proj;
 uniform float animation_seconds;
 uniform bool is_moon;
-// Inputs:
-//                    array of 3 3D patch corner positions
+
+// Inputs
 in vec4 pos_es_in[];
-// Outputs:
-//                   projected, view, and model transformed 3D position
+
+// Outputs
 out vec4 pos_fs_in;
-//                        view and model transformed 3D position
 out vec4 view_pos_fs_in;
-//                      view and model transformed 3D normal
 out vec3 normal_fs_in;
-//                      3D position _before_ applying model, view or projection
-//                      transformations (e.g., point on unit sphere)
 out vec3 sphere_fs_in;
-// expects: interpolat, model, 
-void main()
+
+// expects: interpolate, model
+
+// Procedural terrain
+float terrain(vec3 p)
 {
-  /////////////////////////////////////////////////////////////////////////////
-  // Replace with your code 
-  pos_fs_in = interpolate(gl_TessCoord, pos_es_in[0], pos_es_in[1], pos_es_in[2]);
-  gl_Position = pos_fs_in;
-  /////////////////////////////////////////////////////////////////////////////
+    return sin(4.0 * p.x + 1.5 * p.y) *
+           cos(3.0 * p.z - 2.0 * p.y) +
+           0.3 * sin(5.0 * p.y + p.z);
 }
 
+void main()
+{
+    vec4 p = interpolate(
+        gl_TessCoord,
+        pos_es_in[0],
+        pos_es_in[1],
+        pos_es_in[2]
+    );
+
+    vec3 d = normalize(p.xyz);
+
+    sphere_fs_in = d;
+
+    float r = 1.0;
+
+    // Raise the green continents above the ocean
+    if (!is_moon)
+    {
+        float h = terrain(d);
+
+        float land = smoothstep(-0.05, 0.12, h);
+
+        r += 0.085 * land;
+    }
+
+    // Add slight geometric variation to the moon
+    else
+    {
+        float h = 0.5 + 0.5 *
+            sin(6.0 * d.x) *
+            cos(6.0 * d.z);
+
+        r += 0.03 * h;
+    }
+
+    // Apply the elevated terrain
+    vec3 in_Position = d * r;
+
+    mat4 M = model(is_moon, animation_seconds);
+
+    view_pos_fs_in =
+        view * M * vec4(in_Position, 1.0);
+
+    normal_fs_in = normalize(
+        (view * M * vec4(d, 0.0)).xyz
+    );
+
+    pos_fs_in = proj * view_pos_fs_in;
+
+    gl_Position = pos_fs_in;
+}
 

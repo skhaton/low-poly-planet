@@ -6,7 +6,15 @@ mat4 rotate_about_y(float theta)
 {
   /////////////////////////////////////////////////////////////////////////////
   // Replace with your code 
-  return identity();
+	return mat4(
+                cos(theta),0,-sin(theta),0,
+                0,1,0,0,
+                sin(theta),0,cos(theta),0,
+                0,0,0,1);
+
+	//Comments
+	//Lecture Pre-Rasterization slide: "Rotation About Y-Axis"
+	
   /////////////////////////////////////////////////////////////////////////////
 }
 

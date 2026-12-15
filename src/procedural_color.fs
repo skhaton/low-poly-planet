@@ -19,6 +19,41 @@ void main()
 {
   /////////////////////////////////////////////////////////////////////////////
   // Replace with your code 
-  color = vec3(1,1,1);
+	float t = perlin_noise(4.0 * sphere_fs_in) + 0.5 * perlin_noise(7.0 * sphere_fs_in) + 0.25 * perlin_noise(14.0 * sphere_fs_in);
+	
+	float m = (1.0 + sin(5.0 * sphere_fs_in.x + 10.0 * t)) / 2.0; //t = (1+sin(πpx/w))/2 & double t = (1+sin(k1zp +turbulence(k2p))/w)/2
+	
+
+	  //Orbiting Light
+        float theta = animation_seconds * M_PI / 2.0; //theta = wt to find the angle
+        vec3 orbit = vec3(cos(theta), 0.5, sin(theta)); //x = rcos(t) & z = rsin(t)
+
+        //Normal:Surface Normal that is pointing straight out of the surface
+        vec3 n = normalize(normal_fs_in); //normal = normalMatrix * vec4(in_Normal, 0.0)
+
+        //Light: direction from surface to light
+        //"The light direction l is computed from the light source position or direction as part of shading
+        vec3 light_pos =((view * vec4(orbit, 0.0)).xyz); //lightdir = normalize(lightPos.xyz - pos.xyz);
+        vec3 l = normalize(light_pos);
+
+	
+        //View:"The viewing direction v is simply opposite the direction of teh viewing ray
+        vec3 v = normalize(-view_pos_fs_in.xyz); //vec3 v = normalize(-pos.xyz)
+
+        //Color
+        vec3 moon_color;
+        if(is_moon){
+                moon_color = vec3(0.5, 0.5, 0.5); //Gray
+        }else{
+                moon_color = vec3(0.0, 0.0, 1.0); //Blue
+        }
+
+	vec3 s = moon_color * mix(0.4, 1.0, m);
+        color = blinn_phong(s, s, vec3(1.0), 500.0, n, v, l); // I = Iambient + Idiffuse + Ispecular
+
+        //Comments
+        //Learned about parametric equation of a circle using this link: https://www.mathopenref.com/coordparamcircle.html
+        //Used "Fundamentals of Computer Graphics" pg 92, 286, 287
+
   /////////////////////////////////////////////////////////////////////////////
 }

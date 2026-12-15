@@ -5,8 +5,15 @@
 mat4 uniform_scale(float s)
 {
   /////////////////////////////////////////////////////////////////////////////
-  // Replace with your code 
-  return identity();
+  // Replace with your code
+  //Scale: This transform can change length and possibly direction 
+	return mat4(
+  		s,0,0,0,
+  		0,s,0,0,
+  		0,0,s,0,
+  		0,0,0,1);
+	//Comments
+	//Used “Fundamental of Computer Graphics” page 128 section 7.1.1
   /////////////////////////////////////////////////////////////////////////////
 }
 

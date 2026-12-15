@@ -31,24 +31,26 @@
 // Default width and height
 bool wire_frame = false;
 bool mouse_down = false;
-bool is_animating = true;
+bool is_animating = false;
 double last_time = get_seconds();
 double animation_seconds = 0;
-int width =  640;
-int height = 360;
+int width = 1100;
+int height = 900;
 // Whether display has high dpi (e.g., Mac retinas)
 int highdpi = 1;
 GLuint prog_id=0;
 
 Eigen::Affine3f view = 
   Eigen::Affine3f::Identity() * 
-  Eigen::Translation3f(Eigen::Vector3f(0,0,-10));
+  Eigen::Translation3f(Eigen::Vector3f(0,0,-6.6f));
 Eigen::Matrix4f proj = Eigen::Matrix4f::Identity();
 
 GLuint VAO;
 // Mesh data: RowMajor is important to directly use in OpenGL
 Eigen::Matrix< float,Eigen::Dynamic,3,Eigen::RowMajor> V;
 Eigen::Matrix<GLuint,Eigen::Dynamic,3,Eigen::RowMajor> F;
+
+#include "tiny_world.h"
 
 int main(int argc, char * argv[])
 {
@@ -169,6 +171,12 @@ Usage:
             glEnable(GL_CULL_FACE);
           }
           break;
+        case 'P': case 'p':
+          tiny::spinProp = !tiny::spinProp; break;
+        case '+': case '=':
+          tiny::flightSpeed = std::min(4.0,tiny::flightSpeed*1.25); break;
+        case '-':
+          tiny::flightSpeed = std::max(.2,tiny::flightSpeed/1.25); break;
         case 'Z':
         case 'z':
           view.matrix().block(0,0,3,3).setIdentity();
@@ -215,6 +223,7 @@ Usage:
         std::min(std::max(view.matrix()(2,3)+(float)yoffset,-100.0f),-2.0f);
     });
 
+  tiny::init();
   glEnable(GL_DEPTH_TEST);
   glEnable(GL_CULL_FACE);
   // Force compilation on first iteration through loop
@@ -298,10 +307,11 @@ Usage:
     }
 
     // clear screen and set viewport
-    glClearColor(0,0,0,0);
+    glClearColor(0.12f, 0.15f, 0.22f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glfwGetFramebufferSize(window, &::width, &::height);
     glViewport(0,0,::width,::height);
+    tiny::background();
     // select program 
     glUseProgram(prog_id);
     // Attach uniforms
@@ -326,15 +336,11 @@ Usage:
     {
       glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
     }
-    for(int i = 0;i<2;i++)
-    {
-      glUniform1i(glGetUniformLocation(prog_id, "is_moon"), i==1);
-      glBindVertexArray(VAO);
-      glDrawElements(GL_PATCHES, F.size(), GL_UNSIGNED_INT, 0);
-      glBindVertexArray(0);
-    }
+    // Planet and moon now rendered by the explicit mesh pass.
 
 
+    tiny::updateFlight(animation_seconds);
+    tiny::draw(view.matrix(), proj);
     glfwSwapBuffers(window);
 
     // 60 fps

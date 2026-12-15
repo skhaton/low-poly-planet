@@ -14,6 +14,8 @@ vec3 bump_position(bool is_moon , vec3 s)
 {
   /////////////////////////////////////////////////////////////////////////////
   // Replace with your code 
-  return s;
+  //A displacement map chnages the surafce, moving each point along the normal of the smooth surface to a new location
+  //Multiply height by normal then add the new displacement to the previous point,s. 
+	return s + bump_height(is_moon, s) * normalize(s);
   /////////////////////////////////////////////////////////////////////////////
 }

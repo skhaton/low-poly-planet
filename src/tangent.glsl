@@ -8,7 +8,14 @@ void tangent(in vec3 N, out vec3 T, out vec3 B)
 {
   /////////////////////////////////////////////////////////////////////////////
   // Replace with your code 
-  T = vec3(1,0,0);
-  B = vec3(0,1,0);
+	vec3 a; //Vector
+	if(abs(N.x) > 0.8) {
+		a = vec3(0.0, 5.0, 0.0); //Along y-axis
+	} else {
+		a = vec3(5.0, 0.0, 0.0); //Along x-axis
+	}
+
+  	T = normalize(cross(N,a)); //Cross product then normalize so length is 1
+	B = normalize(cross(N, T)); //Perpendicular  
   /////////////////////////////////////////////////////////////////////////////
 }

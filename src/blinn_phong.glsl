@@ -21,8 +21,15 @@ vec3 blinn_phong(
   vec3 l)
 {
   /////////////////////////////////////////////////////////////////////////////
-  // Replace with your code 
-  return vec3(1,1,1);
+  	vec3 h = normalize(v + l);
+	return ka * 0.1 + kd * max(0.0, dot(n, l)) + ks * pow(max(0.0, dot(n, h)), p);
+ 
+	//Comments: "Fundamentals of Computer Graphics" pg 489 section 17.13
+	//vec3 intensity = ka * Ia 
+	//		   +kd * light.intensity * max(0.0, dot(n, l))
+	//		   +ks * light.intensity
+	//			* pow(mac(0.0, dot(n,h)), phongExp);	
+
   /////////////////////////////////////////////////////////////////////////////
 }
 
