@@ -2,16 +2,7 @@
 
 A low-poly 3D world built with C++, OpenGL, GLSL, and Eigen. It features famous landmarks and an airplane flying around the planet.
 
-## 🖼️ Project Preview
-
-<!-- Add your main project screenshot here -->
-![Low Poly Planet](images/planet-preview.png)
-
 ## 🎥 Project Demo
-
-<!-- Add your demo GIF or video link here -->
-
-![Low Poly Planet Demo](images/planet-demo.gif)
 
 <img width="800" height="599" alt="low-poly-planet-demo" src="https://github.com/user-attachments/assets/d5333732-a332-4e97-a30c-c2ff5d759975" />
 
